@@ -1,8 +1,9 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import './App.css';
 
 type Player = 1 | 2;
 type CellValue = 0 | Player;
+type GameMode = 'pvp' | 'pvc';
 
 interface Position {
   row: number;
@@ -15,6 +16,7 @@ interface GameState {
   gameOver: boolean;
   winner: Player | null;
   winningCells: Position[];
+  gameMode: GameMode;
 }
 
 const ROWS = 6;
@@ -29,7 +31,8 @@ const initialState: GameState = {
   currentPlayer: 1,
   gameOver: false,
   winner: null,
-  winningCells: []
+  winningCells: [],
+  gameMode: 'pvp'
 };
 
 const isValidCell = (row: number, col: number): boolean =>
@@ -81,6 +84,43 @@ const makeMove = (board: CellValue[][], col: number): number => {
   return -1;
 };
 
+// ИИ: простой алгоритм для компьютера
+const getComputerMove = (board: CellValue[][]): number => {
+  const availableColumns: number[] = [];
+  
+  // Сначала проверяем, может ли компьютер выиграть
+  for (let col = 0; col < COLS; col++) {
+    const row = makeMove(board, col);
+    if (row !== -1) {
+      const testBoard = board.map(r => [...r]);
+      testBoard[row][col] = 2;
+      if (checkWin(testBoard, row, col).win) {
+        return col;
+      }
+      availableColumns.push(col);
+    }
+  }
+  
+  // Затем проверяем, нужно ли блокировать игрока
+  for (let col = 0; col < COLS; col++) {
+    const row = makeMove(board, col);
+    if (row !== -1) {
+      const testBoard = board.map(r => [...r]);
+      testBoard[row][col] = 1;
+      if (checkWin(testBoard, row, col).win) {
+        return col;
+      }
+    }
+  }
+  
+  // Если нет срочных ходов, выбираем случайный доступный столбец
+  if (availableColumns.length > 0) {
+    return availableColumns[Math.floor(Math.random() * availableColumns.length)];
+  }
+  
+  return -1;
+};
+
 const Cell: React.FC<{
   value: CellValue;
   position: Position;
@@ -113,6 +153,8 @@ const GameBoard: React.FC<{
 
   const handleColumnClick = (col: number) => {
     if (gameState.gameOver) return;
+    // Если игра против компьютера и сейчас ход компьютера, игнорируем клик
+    if (gameState.gameMode === 'pvc' && gameState.currentPlayer === 2) return;
     onColumnClick(col);
   };
 
@@ -148,8 +190,12 @@ const GameBoard: React.FC<{
 };
 
 const GameInfo: React.FC<{ gameState: GameState }> = ({ gameState }) => {
-  const getPlayerName = (player: number): string =>
-    player === 1 ? 'Игрок 1 (Красные)' : 'Игрок 2 (Желтые)';
+  const getPlayerName = (player: number): string => {
+    if (gameState.gameMode === 'pvc') {
+      return player === 1 ? 'Вы (Красные)' : 'Компьютер (Желтые)';
+    }
+    return player === 1 ? 'Игрок 1 (Красные)' : 'Игрок 2 (Желтые)';
+  };
 
   return (
     <div className="game-info">
@@ -164,7 +210,9 @@ const GameInfo: React.FC<{ gameState: GameState }> = ({ gameState }) => {
         <div className="game-message">
           {gameState.winner ? (
             <span className="winner-message">
-              🎉 Победил {getPlayerName(gameState.winner)}!
+              🎉 {gameState.gameMode === 'pvc' && gameState.winner === 1 ? 'Вы победили!' : 
+                 gameState.gameMode === 'pvc' && gameState.winner === 2 ? 'Компьютер победил!' : 
+                 `Победил ${getPlayerName(gameState.winner)}!`}
             </span>
           ) : (
             <span className="draw-message">🤝 Ничья!</span>
@@ -190,44 +238,85 @@ function App() {
     const winResult = checkWin(newBoard, targetRow, col);
 
     if (winResult.win) {
-      setGameState({
+      setGameState(prev => ({
+        ...prev,
         board: newBoard,
-        currentPlayer: gameState.currentPlayer,
         gameOver: true,
         winner: gameState.currentPlayer,
         winningCells: winResult.cells
-      });
+      }));
     } else if (checkDraw(newBoard)) {
-      setGameState({
+      setGameState(prev => ({
+        ...prev,
         board: newBoard,
-        currentPlayer: gameState.currentPlayer,
         gameOver: true,
         winner: null,
         winningCells: []
-      });
+      }));
     } else {
-      setGameState({
+      const nextPlayer = gameState.currentPlayer === 1 ? 2 : 1;
+      setGameState(prev => ({
+        ...prev,
         board: newBoard,
-        currentPlayer: gameState.currentPlayer === 1 ? 2 : 1,
-        gameOver: false,
-        winner: null,
-        winningCells: []
-      });
+        currentPlayer: nextPlayer
+      }));
     }
   }, [gameState]);
 
+  // Обработка хода компьютера
+  useEffect(() => {
+    if (gameState.gameMode === 'pvc' && 
+        gameState.currentPlayer === 2 && 
+        !gameState.gameOver) {
+      
+      const timer = setTimeout(() => {
+        const computerMove = getComputerMove(gameState.board);
+        if (computerMove !== -1) {
+          handleColumnClick(computerMove);
+        }
+      }, 500); // Задержка для лучшего UX
+
+      return () => clearTimeout(timer);
+    }
+  }, [gameState, handleColumnClick]);
+
   const resetGame = () => {
     setGameState(initialState);
+  };
+
+  const changeGameMode = (mode: GameMode) => {
+    setGameState({
+      ...initialState,
+      gameMode: mode
+    });
   };
 
   return (
     <div className="app">
       <header className="app-header">
         <h1>Игра 4 в ряд</h1>
-        <p>Классическая игра для двух игроков</p>
+        <p>Классическая игра для двух игроков или против компьютера</p>
       </header>
 
       <main className="game-container">
+        <div className="game-mode-selector">
+          <h3>Выберите режим игры:</h3>
+          <div className="mode-buttons">
+            <button 
+              className={`mode-button ${gameState.gameMode === 'pvp' ? 'active' : ''}`}
+              onClick={() => changeGameMode('pvp')}
+            >
+              👥 Игрок vs Игрок
+            </button>
+            <button 
+              className={`mode-button ${gameState.gameMode === 'pvc' ? 'active' : ''}`}
+              onClick={() => changeGameMode('pvc')}
+            >
+              💻 Игрок vs Компьютер
+            </button>
+          </div>
+        </div>
+
         <GameInfo gameState={gameState} />
         <GameBoard gameState={gameState} onColumnClick={handleColumnClick} />
         

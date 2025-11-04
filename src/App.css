@@ -54,6 +54,64 @@ body {
   text-align: center;
 }
 
+/* Стили для выбора режима игры */
+.game-mode-selector {
+  text-align: center;
+  margin-bottom: 25px;
+  background: #f8f9fa;
+  padding: 20px;
+  border-radius: 15px;
+  border: 2px solid #e9ecef;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.game-mode-selector h3 {
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.mode-buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.mode-button {
+  background: white;
+  color: #333;
+  border: 2px solid #dee2e6;
+  padding: 15px 25px;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 200px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.mode-button:hover {
+  background: #f8f9fa;
+  border-color: #667eea;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+}
+
+.mode-button.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: #667eea;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.mode-button.active:hover {
+  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+  transform: translateY(-2px);
+}
+
 .game-info {
   text-align: center;
   margin-bottom: 25px;
@@ -63,30 +121,38 @@ body {
   font-size: 1.3rem;
   font-weight: 600;
   margin-bottom: 15px;
+  color: #333;
 }
 
 .player-indicator {
   display: inline-block;
   margin-left: 10px;
-  padding: 5px 15px;
-  border-radius: 20px;
+  padding: 8px 20px;
+  border-radius: 25px;
   font-weight: bold;
+  border: 2px solid transparent;
 }
 
 .player-indicator.player1 {
   background: #ff4444;
   color: white;
+  border-color: #cc0000;
 }
 
 .player-indicator.player2 {
   background: #ffbb33;
   color: white;
+  border-color: #ff8800;
 }
 
 .game-message {
   font-size: 1.4rem;
   font-weight: bold;
   margin-top: 10px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #f8f9fa;
+  border: 2px solid #e9ecef;
 }
 
 .winner-message {
@@ -118,6 +184,7 @@ body {
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
   margin: 0 auto;
   display: table;
+  border: 3px solid #0d1459;
 }
 
 .board-grid {
@@ -138,6 +205,7 @@ body {
   background: white;
   transition: all 0.3s ease;
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+  border: 2px solid #bdbdbd;
 }
 
 .cell.empty {
@@ -147,16 +215,19 @@ body {
 .cell.player1 {
   background: radial-gradient(circle at 30% 30%, #ff4444, #cc0000);
   box-shadow: 0 4px 8px rgba(255, 0, 0, 0.3);
+  border-color: #cc0000;
 }
 
 .cell.player2 {
   background: radial-gradient(circle at 30% 30%, #ffbb33, #ff8800);
   box-shadow: 0 4px 8px rgba(255, 187, 0, 0.3);
+  border-color: #ff8800;
 }
 
 .cell.winner {
   animation: glow 1s ease-in-out infinite alternate;
   box-shadow: 0 0 20px gold, 0 0 30px gold;
+  border-color: gold;
 }
 
 @keyframes glow {
@@ -185,10 +256,11 @@ body {
   cursor: pointer;
   transition: background 0.2s ease;
   pointer-events: all;
+  border-radius: 5px;
 }
 
 .column:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 .controls {
@@ -200,17 +272,20 @@ body {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border: none;
-  padding: 12px 30px;
+  padding: 15px 35px;
   font-size: 1.1rem;
+  font-weight: 600;
   border-radius: 25px;
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  border: 2px solid transparent;
 }
 
 .reset-button:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
 }
 
 .reset-button:active {
@@ -231,6 +306,25 @@ body {
     padding: 20px;
     margin: 10px;
   }
+  
+  .mode-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .mode-button {
+    width: 100%;
+    max-width: 280px;
+    padding: 12px 20px;
+  }
+  
+  .game-mode-selector {
+    padding: 15px;
+  }
+  
+  .game-mode-selector h3 {
+    font-size: 1.2rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -240,6 +334,16 @@ body {
   }
   
   .current-player {
+    font-size: 1.1rem;
+  }
+  
+  .mode-button {
+    min-width: auto;
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+  
+  .game-mode-selector h3 {
     font-size: 1.1rem;
   }
 }
